@@ -1,0 +1,34 @@
+name: Publish Nova
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build Nova-Setup.zip
+        run: |
+          mkdir -p dist/Nova-Setup
+          cp -r app install.ps1 "Install Nova.bat" "Uninstall Nova.bat" README-Bangla.txt LICENSE dist/Nova-Setup/
+          find dist -name '__pycache__' -prune -exec rm -rf {} +
+          cd dist && zip -qr -9 Nova-Setup.zip Nova-Setup && cd ..
+          cp Install-Nova-Online.bat dist/
+          ls -l dist
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: NOVA for Windows (latest)
+          body: |
+            **One-click download:** [Nova-Setup.zip](https://github.com/${{ github.repository }}/releases/latest/download/Nova-Setup.zip) — extract it and double-click **Install Nova.bat**.
+            Or the tiny online installer: **Install-Nova-Online.bat**.
+
+            Then get a free Gemini key at https://aistudio.google.com/apikey and paste it in Nova → Settings.
+            Build ${{ github.run_number }} · Developed by Manik Hossain (https://manikhossain.in/)
+          files: |
+            dist/Nova-Setup.zip
+            dist/Install-Nova-Online.bat
+          make_latest: true

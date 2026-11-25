@@ -1,0 +1,10 @@
+google-genai>=1.50
+sounddevice
+numpy
+keyboard
+vosk
+pypdf
+python-docx
+send2trash
+pillow
+pystray
